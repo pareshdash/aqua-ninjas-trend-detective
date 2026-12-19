@@ -887,6 +887,7 @@ th {
   position: absolute;
   top: 0.75rem;
   right: 1.25rem;
+  left: auto;
   z-index: 20;
   display: flex;
   flex-wrap: wrap;
