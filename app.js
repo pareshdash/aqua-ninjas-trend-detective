@@ -12,6 +12,7 @@ const state = {
   variable: "extreme_rain_days_gt50mm",
   showProjection: true,
   cache: {},
+  customDrives: [],
   selectMapCity: null
 };
 
@@ -288,6 +289,7 @@ function updatePathwayForCity(cityData) {
 async function renderBaseline() {
   const base = await loadJson("data/aqua_ninjas_baseline.json");
   state.baselineData = base;
+  await loadCustomDrives();
   document.getElementById("baseline-note").textContent = base.status_note;
 
   document.getElementById("outreach-list").innerHTML = base.outreach_highlights
@@ -369,8 +371,9 @@ async function updatePotentialForSelectedCity() {
     ((estPop * pot.nrel_uco_lbs_per_person_year) / pot.lbs_per_gallon) / 12
   );
 
-  // Filter pilot drives for the selected city
-  const cityDrives = base.oil_collection_drives.filter((d) =>
+  // Combine baseline drives with user-added drives for the selected city
+  const allDrives = [...base.oil_collection_drives, ...state.customDrives];
+  const cityDrives = allDrives.filter((d) =>
     d.location.toLowerCase().includes(cityShort)
   );
   const pilotGal = cityDrives.reduce((s, d) => s + d.gallons_collected, 0);
@@ -418,7 +421,10 @@ async function updatePotentialForSelectedCity() {
               thumbItem ? `<img src="${thumbItem.src}" alt="${d.drive_id} thumbnail" class="drive-thumb" loading="lazy" />` : ""
             }<span>${d.media.map((m) => (m.type === "image" ? "Photo" : "Video")).join(" • ")}</span></button>`
           : `<span class="muted">—</span>`;
-        return `<tr><td>${d.drive_id}</td><td>${d.date}</td><td>${d.location}</td><td><strong>${d.gallons_collected}</strong></td><td>${d.households_reached}</td><td>${mediaCell}</td></tr>`;
+        const delBtn = d._customId
+          ? `<button type="button" class="drive-delete-btn" data-custom-id="${d._customId}" title="Remove drive">&times;</button>`
+          : "";
+        return `<tr><td>${d.drive_id}${delBtn}</td><td>${d.date}</td><td>${d.location}</td><td><strong>${d.gallons_collected}</strong></td><td>${d.households_reached}</td><td>${mediaCell}</td></tr>`;
       })
       .join("");
 
@@ -426,6 +432,16 @@ async function updatePotentialForSelectedCity() {
       btn.addEventListener("click", () => {
         const idx = Number(btn.getAttribute("data-drive-idx"));
         if (cityDrives[idx]) openDriveMediaModal(cityDrives[idx]);
+      });
+    });
+
+    tbody.querySelectorAll(".drive-delete-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const cid = btn.getAttribute("data-custom-id");
+        if (cid) {
+          await deleteCustomDrive(cid);
+          updatePotentialForSelectedCity();
+        }
       });
     });
   } else {
@@ -677,7 +693,7 @@ function openDriveMediaModal(drive) {
     .map((m) =>
       m.type === "image"
         ? `<figure class="drive-media-card"><a href="${m.src}" target="_blank" rel="noopener"><img src="${m.src}" alt="${m.label}" /></a><figcaption>${m.label}</figcaption></figure>`
-        : `<figure class="drive-media-card"><video controls preload="metadata" playsinline><source src="${m.src}" type="video/mp4" /></video><figcaption>${m.label}</figcaption></figure>`
+        : `<figure class="drive-media-card"><video controls preload="metadata" playsinline src="${m.src}"></video><figcaption>${m.label}</figcaption></figure>`
     )
     .join("");
 
@@ -699,6 +715,137 @@ function closeDriveMediaModal() {
   }
 }
 
+function openDrivesDb() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) {
+      reject(new Error("IndexedDB unavailable"));
+      return;
+    }
+    const req = indexedDB.open("aqua_ninjas_drives_db", 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains("drives")) {
+        db.createObjectStore("drives", { keyPath: "_customId" });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function hydrateCustomDrive(record) {
+  const media = (record.media || []).map((m) => ({
+    type: m.type,
+    label: m.label,
+    src: m.blob ? URL.createObjectURL(m.blob) : m.src
+  }));
+  return { ...record, media };
+}
+
+async function loadCustomDrives() {
+  try {
+    const db = await openDrivesDb();
+    const records = await new Promise((resolve, reject) => {
+      const tx = db.transaction("drives", "readonly");
+      const req = tx.objectStore("drives").getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+    state.customDrives = records.map(hydrateCustomDrive);
+  } catch {
+    try {
+      const raw = localStorage.getItem("aqua_ninjas_custom_drives_v1");
+      state.customDrives = raw ? JSON.parse(raw) : [];
+    } catch {
+      state.customDrives = [];
+    }
+  }
+}
+
+async function saveCustomDrive(driveRecord) {
+  try {
+    const db = await openDrivesDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction("drives", "readwrite");
+      tx.objectStore("drives").put(driveRecord);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    state.customDrives.push(hydrateCustomDrive(driveRecord));
+  } catch {
+    const lite = {
+      ...driveRecord,
+      media: (driveRecord.media || []).map((m) => ({
+        type: m.type,
+        label: m.label,
+        src: m.blob ? URL.createObjectURL(m.blob) : m.src
+      }))
+    };
+    state.customDrives.push(lite);
+    try {
+      localStorage.setItem("aqua_ninjas_custom_drives_v1", JSON.stringify(state.customDrives));
+    } catch {
+      // ignore quota errors
+    }
+  }
+}
+
+async function deleteCustomDrive(customId) {
+  state.customDrives = state.customDrives.filter((d) => d._customId !== customId);
+  try {
+    const db = await openDrivesDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction("drives", "readwrite");
+      tx.objectStore("drives").delete(customId);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch {
+    try {
+      localStorage.setItem("aqua_ninjas_custom_drives_v1", JSON.stringify(state.customDrives));
+    } catch {
+      // ignore
+    }
+  }
+}
+
+async function openAddDriveModal() {
+  const modal = document.getElementById("add-drive-modal");
+  if (!modal) return;
+  const allData = await loadJson("data/texas_cities_trends.json");
+  const base = await loadJson("data/aqua_ninjas_baseline.json");
+  const cityData = allData.cities[state.city] || allData.cities.frisco;
+  const cleanLoc = cityData.location.replace(" (Aqua Ninjas)", "");
+  const cityShort = cleanLoc.split(",")[0].trim().toLowerCase();
+  const count = [...base.oil_collection_drives, ...state.customDrives].filter((d) =>
+    d.location.toLowerCase().includes(cityShort)
+  ).length;
+
+  document.getElementById("drive-form-id").value = `Drive ${count + 1} (Community)`;
+  document.getElementById("drive-form-date").value = new Date().toISOString().slice(0, 10);
+  document.getElementById("drive-form-location").value = cleanLoc;
+  document.getElementById("drive-form-gallons").value = "1.0";
+  document.getElementById("drive-form-households").value = "25";
+  document.getElementById("drive-form-media").value = "";
+  document.getElementById("drive-form-media-preview").innerHTML = "";
+
+  if (typeof modal.showModal === "function") {
+    modal.showModal();
+  } else {
+    modal.setAttribute("open", "");
+  }
+}
+
+function closeAddDriveModal() {
+  const modal = document.getElementById("add-drive-modal");
+  if (!modal) return;
+  if (typeof modal.close === "function" && modal.open) {
+    modal.close();
+  } else {
+    modal.removeAttribute("open");
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   init();
   const modal = document.getElementById("media-modal");
@@ -710,6 +857,62 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     modal.addEventListener("cancel", () => {
       modal.querySelectorAll("video").forEach((v) => v.pause());
+    });
+  }
+
+  const addBtn = document.getElementById("add-drive-btn");
+  const addModal = document.getElementById("add-drive-modal");
+  const addClose = document.getElementById("add-drive-close");
+  const addCancel = document.getElementById("add-drive-cancel");
+  const addForm = document.getElementById("add-drive-form");
+  const mediaInput = document.getElementById("drive-form-media");
+  const previewEl = document.getElementById("drive-form-media-preview");
+
+  if (addBtn) addBtn.addEventListener("click", openAddDriveModal);
+  if (addClose) addClose.addEventListener("click", closeAddDriveModal);
+  if (addCancel) addCancel.addEventListener("click", closeAddDriveModal);
+  if (addModal) {
+    addModal.addEventListener("click", (e) => {
+      if (e.target === addModal) closeAddDriveModal();
+    });
+  }
+
+  if (mediaInput && previewEl) {
+    mediaInput.addEventListener("change", () => {
+      const files = Array.from(mediaInput.files || []);
+      previewEl.innerHTML = files
+        .map((f) => {
+          const isImg = f.type.startsWith("image/");
+          const url = isImg ? URL.createObjectURL(f) : "";
+          return `<span class="drive-preview-chip">${
+            isImg ? `<img src="${url}" alt="${f.name}" />` : "🎬"
+          }<span>${f.name}</span></span>`;
+        })
+        .join("");
+    });
+  }
+
+  if (addForm) {
+    addForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const files = Array.from(mediaInput.files || []);
+      const media = files.map((f) => ({
+        type: f.type.startsWith("video/") ? "video" : "image",
+        label: f.name,
+        blob: f
+      }));
+      const newDrive = {
+        _customId: `custom_${Date.now()}`,
+        drive_id: document.getElementById("drive-form-id").value.trim(),
+        date: document.getElementById("drive-form-date").value,
+        location: document.getElementById("drive-form-location").value.trim(),
+        gallons_collected: Number(document.getElementById("drive-form-gallons").value) || 0,
+        households_reached: Number(document.getElementById("drive-form-households").value) || 0,
+        media
+      };
+      await saveCustomDrive(newDrive);
+      closeAddDriveModal();
+      updatePotentialForSelectedCity();
     });
   }
 });

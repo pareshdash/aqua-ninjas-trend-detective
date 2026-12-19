@@ -185,7 +185,10 @@
           <div id="potential-chart" class="potential-chart" aria-label="Statistical comparison chart of monthly oil collection potential"></div>
         </div>
 
-        <h3 id="pilot-city-heading">Aqua Ninjas Pilot Drive Statistics — Frisco, TX</h3>
+        <div class="pilot-header-row">
+          <h3 id="pilot-city-heading">Aqua Ninjas Pilot Drive Statistics — Frisco, TX</h3>
+          <button type="button" id="add-drive-btn" class="add-drive-btn">+ Add Drive</button>
+        </div>
         <p class="muted" id="baseline-note">Loading local field data...</p>
         <div class="baseline-stats" id="baseline-stats"></div>
 
@@ -260,6 +263,49 @@
       <button type="button" id="media-modal-close" class="media-modal-close" aria-label="Close modal">&times;</button>
     </div>
     <div id="media-modal-body" class="drive-media-grid"></div>
+  </dialog>
+
+  <dialog id="add-drive-modal" class="media-modal" aria-labelledby="add-drive-modal-title">
+    <div class="media-modal-head">
+      <h3 id="add-drive-modal-title">Log New Oil Collection Drive</h3>
+      <button type="button" id="add-drive-close" class="media-modal-close" aria-label="Close modal">&times;</button>
+    </div>
+    <form id="add-drive-form" class="drive-form">
+      <div class="drive-form-grid">
+        <label class="sim-label">
+          <span>Drive Name / ID</span>
+          <input type="text" id="drive-form-id" required placeholder="e.g. Drive 3 (Community)" />
+        </label>
+        <label class="sim-label">
+          <span>Date</span>
+          <input type="date" id="drive-form-date" required />
+        </label>
+        <label class="sim-label">
+          <span>City</span>
+          <input type="text" id="drive-form-location" required placeholder="e.g. Frisco, TX" />
+        </label>
+        <label class="sim-label">
+          <span>Oil Collected (gal)</span>
+          <input type="number" id="drive-form-gallons" step="0.1" min="0" required value="1.0" />
+        </label>
+        <label class="sim-label">
+          <span>Households Reached</span>
+          <input type="number" id="drive-form-households" step="1" min="0" required value="25" />
+        </label>
+        <label class="sim-label">
+          <span>Photos &amp; Videos (optional)</span>
+          <input type="file" id="drive-form-media" accept="image/*,video/*" multiple />
+        </label>
+      </div>
+      <div id="drive-form-media-preview" class="drive-preview-strip"></div>
+      <div class="drive-form-actions">
+        <span class="muted" style="font-size:0.78rem">Saved locally in your browser so your team can log new drives &amp; media anytime.</span>
+        <div style="display:flex;gap:0.5rem;">
+          <button type="button" id="add-drive-cancel" class="var-btn">Cancel</button>
+          <button type="submit" class="add-drive-btn">Save Drive</button>
+        </div>
+      </div>
+    </form>
   </dialog>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>

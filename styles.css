@@ -761,3 +761,107 @@ th {
   font-size: 0.8rem;
   color: var(--muted);
 }
+
+.pilot-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.25rem;
+}
+
+.pilot-header-row h3 {
+  margin: 0;
+}
+
+.add-drive-btn {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #051021;
+  border: none;
+  border-radius: 8px;
+  padding: 0.42rem 0.85rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.add-drive-btn:hover {
+  opacity: 0.9;
+}
+
+.drive-delete-btn {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.15rem 0.42rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+  margin-left: 0.35rem;
+}
+
+.drive-delete-btn:hover {
+  color: #f87171;
+  border-color: #f87171;
+}
+
+.drive-form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.drive-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.75rem;
+}
+
+.drive-form input[type="text"],
+.drive-form input[type="date"],
+.drive-form input[type="number"],
+.drive-form input[type="file"] {
+  width: 100%;
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.48rem 0.65rem;
+  font-size: 0.88rem;
+}
+
+.drive-preview-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.drive-preview-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.78rem;
+  color: var(--text);
+}
+
+.drive-preview-chip img {
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.drive-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
