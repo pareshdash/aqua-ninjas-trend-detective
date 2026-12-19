@@ -791,6 +791,19 @@ th {
   opacity: 0.9;
 }
 
+.media-th {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.add-drive-btn-sm {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
 .drive-delete-btn {
   background: transparent;
   color: var(--muted);

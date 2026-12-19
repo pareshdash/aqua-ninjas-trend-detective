@@ -185,10 +185,7 @@
           <div id="potential-chart" class="potential-chart" aria-label="Statistical comparison chart of monthly oil collection potential"></div>
         </div>
 
-        <div class="pilot-header-row">
-          <h3 id="pilot-city-heading">Aqua Ninjas Pilot Drive Statistics — Frisco, TX</h3>
-          <button type="button" id="add-drive-btn" class="add-drive-btn">+ Add Drive</button>
-        </div>
+        <h3 id="pilot-city-heading">Aqua Ninjas Pilot Drive Statistics — Frisco, TX</h3>
         <p class="muted" id="baseline-note">Loading local field data...</p>
         <div class="baseline-stats" id="baseline-stats"></div>
 
@@ -201,7 +198,10 @@
                 <th>Location</th>
                 <th>Oil (gal)</th>
                 <th>Households</th>
-                <th>Media</th>
+                <th class="media-th">
+                  <span>Media</span>
+                  <button type="button" id="add-drive-btn" class="add-drive-btn add-drive-btn-sm">+ Add Drive</button>
+                </th>
               </tr>
             </thead>
             <tbody id="drives-tbody"></tbody>
