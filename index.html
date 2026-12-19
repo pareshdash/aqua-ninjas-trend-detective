@@ -6,14 +6,11 @@
   <title>Earth System Trend Detective — Aqua Ninjas (NASA Space Apps 2026)</title>
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <header class="site-header">
-    <div id="auth-controls" class="auth-controls">
-      <button type="button" id="login-btn" class="add-drive-btn">Login</button>
-    </div>
-    <div class="container header-inner">
+    <div class="header-inner header-full">
       <div class="brand-row">
         <img src="assets/logo.svg" alt="Aqua Ninjas Earth System Trend Detective logo" class="site-logo" width="60" height="60" />
         <div>
@@ -25,8 +22,11 @@
           </p>
         </div>
       </div>
-      <div class="header-meta" style="flex-direction:column;align-items:flex-end;">
-        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+      <div class="header-meta header-right-stack">
+        <div id="auth-controls" class="auth-controls">
+          <button type="button" id="login-btn" class="add-drive-btn">Login</button>
+        </div>
+        <div class="header-pills-row">
           <div class="meta-pill">Theme: The Next Frontier</div>
           <div class="meta-pill">NASA POWER (2001–2025)</div>
         </div>
