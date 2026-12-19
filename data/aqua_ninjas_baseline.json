@@ -15,7 +15,19 @@
       "date": "2026-11-07",
       "location": "Frisco, TX",
       "gallons_collected": 0.5,
-      "households_reached": 68
+      "households_reached": 68,
+      "media": [
+        {
+          "type": "image",
+          "label": "Drive 2 Booth & Collected Oil (2026-11-07)",
+          "src": "assets/drive2_2026-11-07_photo.jpg"
+        },
+        {
+          "type": "video",
+          "label": "Drive 2 Field Video (2026-11-07)",
+          "src": "assets/drive2_2026-11-07_video.mp4"
+        }
+      ]
     }
   ],
   "creek_microscope_samples": [

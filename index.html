@@ -198,6 +198,7 @@
                 <th>Location</th>
                 <th>Oil (gal)</th>
                 <th>Households</th>
+                <th>Media</th>
               </tr>
             </thead>
             <tbody id="drives-tbody"></tbody>
@@ -252,6 +253,14 @@
       </p>
     </div>
   </footer>
+
+  <dialog id="media-modal" class="media-modal" aria-labelledby="media-modal-title">
+    <div class="media-modal-head">
+      <h3 id="media-modal-title">Field Evidence</h3>
+      <button type="button" id="media-modal-close" class="media-modal-close" aria-label="Close modal">&times;</button>
+    </div>
+    <div id="media-modal-body" class="drive-media-grid"></div>
+  </dialog>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
   <script src="app.js" defer></script>

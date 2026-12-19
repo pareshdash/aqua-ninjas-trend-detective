@@ -411,13 +411,25 @@ async function updatePotentialForSelectedCity() {
   const tbody = document.getElementById("drives-tbody");
   if (cityDrives.length) {
     tbody.innerHTML = cityDrives
-      .map(
-        (d) =>
-          `<tr><td>${d.drive_id}</td><td>${d.date}</td><td>${d.location}</td><td><strong>${d.gallons_collected}</strong></td><td>${d.households_reached}</td></tr>`
-      )
+      .map((d, idx) => {
+        const thumbItem = d.media && d.media.find((m) => m.type === "image");
+        const mediaCell = d.media && d.media.length
+          ? `<button type="button" class="media-trigger-btn" data-drive-idx="${idx}" title="View Drive Media">${
+              thumbItem ? `<img src="${thumbItem.src}" alt="${d.drive_id} thumbnail" class="drive-thumb" loading="lazy" />` : ""
+            }<span>${d.media.map((m) => (m.type === "image" ? "Photo" : "Video")).join(" • ")}</span></button>`
+          : `<span class="muted">—</span>`;
+        return `<tr><td>${d.drive_id}</td><td>${d.date}</td><td>${d.location}</td><td><strong>${d.gallons_collected}</strong></td><td>${d.households_reached}</td><td>${mediaCell}</td></tr>`;
+      })
       .join("");
+
+    tbody.querySelectorAll(".media-trigger-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-drive-idx"));
+        if (cityDrives[idx]) openDriveMediaModal(cityDrives[idx]);
+      });
+    });
   } else {
-    tbody.innerHTML = `<tr><td colspan="5" class="muted">0 pilot drives logged in ${cityData.location} yet (${pilotHomes} reached) — ready for expansion.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" class="muted">0 pilot drives logged in ${cityData.location} yet (${pilotHomes} reached) — ready for expansion.</td></tr>`;
   }
 
   state.currentCityTarget = {
@@ -654,4 +666,50 @@ function initTexasMap(citiesList) {
   selectCity(activeId);
 }
 
-document.addEventListener("DOMContentLoaded", init);
+function openDriveMediaModal(drive) {
+  const modal = document.getElementById("media-modal");
+  const titleEl = document.getElementById("media-modal-title");
+  const bodyEl = document.getElementById("media-modal-body");
+  if (!modal || !titleEl || !bodyEl || !drive.media) return;
+
+  titleEl.textContent = `${drive.drive_id} (${drive.date}) — Field Evidence`;
+  bodyEl.innerHTML = drive.media
+    .map((m) =>
+      m.type === "image"
+        ? `<figure class="drive-media-card"><a href="${m.src}" target="_blank" rel="noopener"><img src="${m.src}" alt="${m.label}" /></a><figcaption>${m.label}</figcaption></figure>`
+        : `<figure class="drive-media-card"><video controls preload="metadata" playsinline><source src="${m.src}" type="video/mp4" /></video><figcaption>${m.label}</figcaption></figure>`
+    )
+    .join("");
+
+  if (typeof modal.showModal === "function") {
+    modal.showModal();
+  } else {
+    modal.setAttribute("open", "");
+  }
+}
+
+function closeDriveMediaModal() {
+  const modal = document.getElementById("media-modal");
+  if (!modal) return;
+  modal.querySelectorAll("video").forEach((v) => v.pause());
+  if (typeof modal.close === "function" && modal.open) {
+    modal.close();
+  } else {
+    modal.removeAttribute("open");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  init();
+  const modal = document.getElementById("media-modal");
+  const closeBtn = document.getElementById("media-modal-close");
+  if (closeBtn) closeBtn.addEventListener("click", closeDriveMediaModal);
+  if (modal) {
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeDriveMediaModal();
+    });
+    modal.addEventListener("cancel", () => {
+      modal.querySelectorAll("video").forEach((v) => v.pause());
+    });
+  }
+});
