@@ -499,10 +499,14 @@ function updateSimulator() {
 function renderAuthControls() {
   const controls = document.getElementById("auth-controls");
   const addBtn = document.getElementById("add-drive-btn");
+  const exportBtn = document.getElementById("export-drives-btn");
   const { session, role } = state.auth;
 
   if (addBtn) {
     addBtn.hidden = !canAddDrives(role);
+  }
+  if (exportBtn) {
+    exportBtn.hidden = !canAddDrives(role);
   }
   if (!controls) return;
 
@@ -559,8 +563,8 @@ async function init() {
     document.getElementById(id).addEventListener("input", updateSimulator);
   });
 
-  renderExplorer();
-  renderBaseline();
+  await renderBaseline();
+  await renderExplorer();
   updateSimulator();
   initTexasMap(citiesList);
 }
@@ -771,9 +775,70 @@ function hydrateCustomDrive(record) {
   const media = (record.media || []).map((m) => ({
     type: m.type,
     label: m.label,
+    blob: m.blob || null,
     src: m.blob ? URL.createObjectURL(m.blob) : m.src
   }));
   return { ...record, media };
+}
+
+function blobToCompressedDataUrl(blob, maxDim = 960) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    const url = URL.createObjectURL(blob);
+    img.onload = () => {
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve("");
+    };
+    img.src = url;
+  });
+}
+
+async function exportDrivesBaselineJson() {
+  const base = state.baselineData || (await loadJson("data/aqua_ninjas_baseline.json"));
+  const allDrives = [...base.oil_collection_drives, ...state.customDrives];
+  const exportedDrives = [];
+
+  for (const d of allDrives) {
+    const cleanDrive = {
+      drive_id: d.drive_id,
+      date: d.date,
+      location: d.location,
+      gallons_collected: d.gallons_collected,
+      households_reached: d.households_reached
+    };
+    if (d.media && d.media.length) {
+      cleanDrive.media = [];
+      for (const m of d.media) {
+        if (m.blob && m.type === "image") {
+          const dataUrl = await blobToCompressedDataUrl(m.blob);
+          if (dataUrl) cleanDrive.media.push({ type: "image", label: m.label, src: dataUrl });
+        } else if (m.blob && m.type === "video") {
+          cleanDrive.media.push({ type: "video", label: m.label, src: `assets/${m.label}` });
+        } else if (m.src) {
+          cleanDrive.media.push({ type: m.type, label: m.label, src: m.src });
+        }
+      }
+    }
+    exportedDrives.push(cleanDrive);
+  }
+
+  const out = { ...base, oil_collection_drives: exportedDrives };
+  const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
+  const dlUrl = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = dlUrl;
+  a.download = "aqua_ninjas_baseline.json";
+  a.click();
+  URL.revokeObjectURL(dlUrl);
 }
 
 async function loadCustomDrives() {
@@ -896,6 +961,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const addBtn = document.getElementById("add-drive-btn");
+  const exportDrivesBtn = document.getElementById("export-drives-btn");
   const addModal = document.getElementById("add-drive-modal");
   const addClose = document.getElementById("add-drive-close");
   const addCancel = document.getElementById("add-drive-cancel");
@@ -904,6 +970,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const previewEl = document.getElementById("drive-form-media-preview");
 
   if (addBtn) addBtn.addEventListener("click", openAddDriveModal);
+  if (exportDrivesBtn) exportDrivesBtn.addEventListener("click", exportDrivesBaselineJson);
   if (addClose) addClose.addEventListener("click", closeAddDriveModal);
   if (addCancel) addCancel.addEventListener("click", closeAddDriveModal);
   if (addModal) {
