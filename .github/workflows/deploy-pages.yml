@@ -26,10 +26,11 @@ jobs:
 
       - name: Prepare static site
         run: |
-          mkdir -p _site/data _site/assets
-          cp index.html styles.css app.js _site/
+          mkdir -p _site/data _site/assets _site/admin
+          cp index.html styles.css app.js auth.js _site/
           cp assets/* _site/assets/
-          cp data/texas_cities_trends.json data/aqua_ninjas_baseline.json _site/data/
+          cp admin/* _site/admin/
+          cp data/texas_cities_trends.json data/aqua_ninjas_baseline.json data/roles.json _site/data/
           touch _site/.nojekyll
 
       - name: Setup Pages

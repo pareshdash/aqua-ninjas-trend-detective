@@ -23,6 +23,9 @@
         </div>
       </div>
       <div class="header-meta" style="flex-direction:column;align-items:flex-end;">
+        <div id="auth-controls" class="auth-controls">
+          <button type="button" id="login-btn" class="add-drive-btn">Login</button>
+        </div>
         <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
           <div class="meta-pill">Theme: The Next Frontier</div>
           <div class="meta-pill">NASA POWER (2001–2025)</div>
@@ -200,7 +203,7 @@
                 <th>Households</th>
                 <th class="media-th">
                   <span>Media</span>
-                  <button type="button" id="add-drive-btn" class="add-drive-btn add-drive-btn-sm">+ Add Drive</button>
+                  <button type="button" id="add-drive-btn" class="add-drive-btn add-drive-btn-sm" hidden>+ Add Drive</button>
                 </th>
               </tr>
             </thead>
@@ -309,6 +312,7 @@
   </dialog>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+  <script src="auth.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>

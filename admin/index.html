@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Site Admin — Earth System Trend Detective</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg" />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-row">
+        <img src="../assets/logo.svg" alt="Aqua Ninjas logo" class="site-logo" width="52" height="52" />
+        <div>
+          <span class="badge">Site Administration</span>
+          <h1>Role &amp; Access Management</h1>
+          <p class="subtitle">Assign Gmail accounts as <strong>Contributor</strong> or <strong>User</strong> for the Earth System Trend Detective portal.</p>
+        </div>
+      </div>
+      <div class="header-meta" id="admin-auth-bar">
+        <a href="../" class="var-btn">&larr; Back to Home</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="card" id="admin-guard" hidden>
+      <h2>Site Admin Access Required</h2>
+      <p class="muted" id="admin-guard-msg">Please sign in with an authorized Site Admin Google account to manage user roles.</p>
+      <div style="display:flex;gap:0.65rem;flex-wrap:wrap;margin-top:0.85rem;">
+        <button type="button" id="admin-login-btn" class="add-drive-btn">Login with Google</button>
+        <a href="../" class="var-btn">Return to Homepage</a>
+      </div>
+    </section>
+
+    <section class="card" id="admin-panel" hidden>
+      <div class="section-head">
+        <div>
+          <h2>Assign Gmail User Role</h2>
+          <p class="muted">Contributors and Site Admins can add new oil collection drives on the homepage.</p>
+        </div>
+        <button type="button" id="export-roles-btn" class="var-btn">Export roles.json</button>
+      </div>
+
+      <form id="role-assign-form" class="drive-form" style="margin-bottom:1.25rem;">
+        <div class="drive-form-grid">
+          <label class="sim-label">
+            <span>Gmail / Google Account Email</span>
+            <input type="email" id="role-email-input" required placeholder="teammate@gmail.com" />
+          </label>
+          <label class="sim-label">
+            <span>Assigned Role</span>
+            <select id="role-select-input" class="city-select" style="width:100%;">
+              <option value="contributor">Contributor (Can Add Drives)</option>
+              <option value="user">User (View Only)</option>
+              <option value="site_admin">Site Admin (Full Access + /admin)</option>
+            </select>
+          </label>
+        </div>
+        <div>
+          <button type="submit" class="add-drive-btn">Assign Role</button>
+        </div>
+      </form>
+
+      <h3>Assigned Users Directory</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Google Account Email</th>
+              <th>Role</th>
+              <th>Source</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="roles-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="../auth.js" defer></script>
+  <script src="admin.js" defer></script>
+</body>
+</html>

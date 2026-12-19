@@ -13,6 +13,7 @@ const state = {
   showProjection: true,
   cache: {},
   customDrives: [],
+  auth: { session: null, role: "anonymous" },
   selectMapCity: null
 };
 
@@ -421,7 +422,7 @@ async function updatePotentialForSelectedCity() {
               thumbItem ? `<img src="${thumbItem.src}" alt="${d.drive_id} thumbnail" class="drive-thumb" loading="lazy" />` : ""
             }<span>${d.media.map((m) => (m.type === "image" ? "Photo" : "Video")).join(" • ")}</span></button>`
           : `<span class="muted">—</span>`;
-        const delBtn = d._customId
+        const delBtn = d._customId && canAddDrives(state.auth.role)
           ? `<button type="button" class="drive-delete-btn" data-custom-id="${d._customId}" title="Remove drive">&times;</button>`
           : "";
         return `<tr><td>${d.drive_id}${delBtn}</td><td>${d.date}</td><td>${d.location}</td><td><strong>${d.gallons_collected}</strong></td><td>${d.households_reached}</td><td>${mediaCell}</td></tr>`;
@@ -495,7 +496,40 @@ function updateSimulator() {
   `;
 }
 
+function renderAuthControls() {
+  const controls = document.getElementById("auth-controls");
+  const addBtn = document.getElementById("add-drive-btn");
+  const { session, role } = state.auth;
+
+  if (addBtn) {
+    addBtn.hidden = !canAddDrives(role);
+  }
+  if (!controls) return;
+
+  if (!session) {
+    controls.innerHTML = `<button type="button" id="login-btn" class="add-drive-btn">Login</button>`;
+    const loginBtn = document.getElementById("login-btn");
+    if (loginBtn) loginBtn.addEventListener("click", startGoogleOidcLogin);
+    return;
+  }
+
+  controls.innerHTML = `
+    <div class="auth-user-pill" title="${session.email}">
+      ${session.picture ? `<img src="${session.picture}" alt="${session.name}" class="auth-avatar" />` : ""}
+      <span>${session.name}</span>
+      <span class="role-badge role-${role}">${formatRoleLabel(role)}</span>
+    </div>
+    ${role === "site_admin" ? `<a href="admin/" class="var-btn">Admin</a>` : ""}
+    <button type="button" id="logout-btn" class="var-btn">Logout</button>
+  `;
+  const logoutBtn = document.getElementById("logout-btn");
+  if (logoutBtn) logoutBtn.addEventListener("click", logoutOidc);
+}
+
 async function init() {
+  state.auth = await initAuthContext();
+  renderAuthControls();
+
   const allData = await loadJson("data/texas_cities_trends.json");
   const citiesList = Object.values(allData.cities);
 
@@ -810,6 +844,7 @@ async function deleteCustomDrive(customId) {
 }
 
 async function openAddDriveModal() {
+  if (!canAddDrives(state.auth.role)) return;
   const modal = document.getElementById("add-drive-modal");
   if (!modal) return;
   const allData = await loadJson("data/texas_cities_trends.json");
@@ -895,6 +930,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (addForm) {
     addForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!canAddDrives(state.auth.role)) return;
       const files = Array.from(mediaInput.files || []);
       const media = files.map((f) => ({
         type: f.type.startsWith("video/") ? "video" : "image",
