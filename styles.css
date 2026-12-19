@@ -43,6 +43,20 @@ body {
   gap: 1rem;
 }
 
+.brand-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.95rem;
+}
+
+.site-logo {
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+  filter: drop-shadow(0 6px 16px rgba(56, 189, 248, 0.28));
+}
+
 h1 {
   margin: 0.4rem 0 0.35rem;
   font-size: clamp(1.6rem, 3vw, 2.25rem);
